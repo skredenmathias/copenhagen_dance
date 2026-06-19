@@ -42,6 +42,8 @@
   .stat b{color:var(--text); font-weight:700}
   .submit-btn{font-family:var(--body); font-size:13px; font-weight:600; color:#1a1228; background:var(--text); border:0; padding:8px 14px; border-radius:999px; cursor:pointer; margin-left:auto}
   .submit-btn:hover{background:#fff}
+  .accent-btn{font-family:var(--body); font-size:13px; font-weight:700; color:#1a1228; background:var(--sunset); border:0; padding:8px 14px; border-radius:999px; cursor:pointer}
+  button.cal{background:none; border:0; padding:0; cursor:pointer; font-family:var(--body)}
 
   .next{position:relative; margin-top:26px; padding:20px 20px 22px; border-radius:20px; overflow:hidden;
     background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid var(--line)}
@@ -246,8 +248,9 @@ const VENUES = {
   blox: { name:"BLOX",                area:"by the canal" },
   kult: { name:"Kulturhuset",         area:"Islands Brygge" },
   fors: { name:"Forsøgsstationen",    area:"Vesterbro" },
+  m2t:  { name:"M2tango",             area:"Nørrebro" },
 };
-const VENUE_ORDER = ["jwp","dans","blox","kult","fors"];
+const VENUE_ORDER = ["jwp","dans","blox","kult","fors","m2t"];
 
 const BACHATA = [
   { date:"2026-06-19", start:"18:00", end:"22:00", venue:"dans", org:"NON STOP BACHATA", type:"Beginner workshop", sub:"Free class 18–19 · social till 22 · Jens & Natalia" },
@@ -329,6 +332,14 @@ const SD_K = [
   ["2026-07-19","Ghanaian — concert & dance for all","Michael Domfeh & the Akwabaa Ensemble"],
 ].map(function(a){ return {date:a[0],start:"15:00",end:"17:00",venue:"dans",org:"Kultursøndag · Fælledparken",type:a[1],sub:a[2],dance:"Kultursøndag",series:false,free:true,source:FAELLED_URL}; });
 
+// ▼▼ ADD YOUR OWN ONE-OFF EVENTS HERE ▼▼  (recurring weekly events go in SERIES, further down)
+const EXTRA = [
+  // Copy the template below, remove the leading //, and fill it in. Dates are YYYY-MM-DD; times are 24-hour.
+  // { date:"2026-08-15", start:"19:00", end:"23:00", dance:"Salsa", venue:"blox", free:true,
+  //   type:"Summer salsa rooftop party", sub:"Live band, then DJ till late", org:"Some Organiser",
+  //   source:"https://example.com" },
+];
+
 const SERIES = [
   { dance:"Salsa", days:[5], start:"18:00", end:"22:00", venue:"dans", free:true,
     type:"Outdoor salsa — intro + social", sub:"Free intro 18:00–18:30 · social till 22 · donations welcome",
@@ -342,6 +353,10 @@ const SERIES = [
     type:"Contact improv jam", sub:"Guided warm-up into open jam · live music · 50–100 kr",
     org:"CI CPH", source:"https://ci-cph.dk/", seasonStart:"2026-06-17", seasonEnd:"2026-08-31",
     note:"Spring schedule — summer jams may change, check the CI CPH Facebook group." },
+  { dance:"Tango", days:[2], start:"20:15", end:"23:30", venue:"m2t", free:false,
+    type:"Milonga El Diego-10", sub:"Cosy weekly milonga · 80 kr (55 kr under 30), pay at the bar",
+    org:"M2tango", source:"https://www.m2tango.dk/en/events/milonga-el-diego-10/", seasonStart:"2026-06-17", seasonEnd:"2026-08-31",
+    note:"Weekly milonga — many tango venues take a July break, so confirm on tango.dk before going." },
 ];
 
 function pad(n){ return String(n).padStart(2,"0"); }
@@ -357,7 +372,7 @@ function genSeries(s){
   return out;
 }
 
-let ALL = BACHATA.concat(SD_F, SD_B, SD_K);
+let ALL = BACHATA.concat(SD_F, SD_B, SD_K, EXTRA);
 SERIES.forEach(function(s){ ALL = ALL.concat(genSeries(s)); });
 
 const WD_SHORT = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
@@ -371,8 +386,42 @@ const fmtMD = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 function glow(hex){ const n=parseInt(hex.slice(1),16); return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+",.34)"; }
 function evId(e){ return e.dance+"|"+e.date+"|"+e.start+"|"+e.venue; }
 
+function icsEsc(s){ return String(s==null?"":s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n"); }
+function icsDate(d){ return d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""); }
+function fold(line){ let out=""; while(line.length>72){ out+=line.slice(0,72)+"\r\n "; line=line.slice(72);} return out+line; }
+function veventOf(e){
+  const v=VENUES[e.venue];
+  const loc=v?(v.name+", "+v.area+", Copenhagen"):"Copenhagen";
+  let desc=e.sub||"";
+  if(e.note) desc+=(desc?"  ":"")+e.note;
+  if(e.org) desc+=(desc?"\n":"")+e.org;
+  if(e.source) desc+="\n"+e.source;
+  const uid=evId(e).replace(/[^a-zA-Z0-9]/g,"")+"@cph-dance";
+  const out=["BEGIN:VEVENT","UID:"+uid,"DTSTAMP:"+icsDate(new Date()),
+    "DTSTART:"+icsDate(dtStart(e)),"DTEND:"+icsDate(dtEnd(e)),
+    fold("SUMMARY:"+icsEsc(e.dance+" — "+e.type)),
+    fold("LOCATION:"+icsEsc(loc)),
+    fold("DESCRIPTION:"+icsEsc(desc))];
+  if(e.source) out.push(fold("URL:"+icsEsc(e.source)));
+  out.push("END:VEVENT");
+  return out.join("\r\n");
+}
+function buildICS(events){
+  const head=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Copenhagen Dance Calendar//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Copenhagen Dance","X-WR-TIMEZONE:Europe/Copenhagen"];
+  return head.concat(events.map(veventOf),["END:VCALENDAR"]).join("\r\n");
+}
+function downloadICS(events, filename){
+  if(!events.length) return;
+  const blob=new Blob([buildICS(events)],{type:"text/calendar;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },150);
+}
+
 let now = new Date();
 const sorted = ALL.slice().sort((a,b)=>dtStart(a)-dtStart(b));
+const byId={}; ALL.forEach(function(e){ byId[evId(e)]=e; });
 
 let activeDances = new Set(DANCE_ORDER);
 let activeVenues = new Set(VENUE_ORDER);
@@ -408,7 +457,8 @@ document.getElementById('meta').innerHTML =
   '<span class="stat"><b>'+ALL.length+'</b> sessions</span>'+
   '<span class="stat"><b>'+DANCE_ORDER.length+'</b> styles</span>'+
   '<span class="stat"><b>'+VENUE_ORDER.length+'</b> venues</span>'+
-  '<button class="submit-btn" id="submitBtn">+ Submit an event</button>';
+  '<button class="accent-btn" id="calAllBtn" style="margin-left:auto">📅 Add to calendar</button>'+
+  '<button class="submit-btn" id="submitBtn" style="margin-left:0">+ Submit an event</button>';
 
 (function(){
   const byDay = Array.from({length:7},()=>new Set());
@@ -547,13 +597,17 @@ function renderList(){
         '<div class="erow"><span class="eorg">'+e.org+'</span>'+
           (typeof e.free==="boolean"?('<span class="pill '+(e.free?'free':'paid')+'">'+(e.free?'Free':'Paid')+'</span>'):'')+
           (e.series?'<span class="pill">Weekly</span>':'')+
-          '<a class="src" href="'+e.source+'" target="_blank" rel="noopener">info ↗</a></div>'+
+          (e.source?('<a class="src" href="'+e.source+'" target="_blank" rel="noopener">info ↗</a>'):'')+
+          '<button class="src cal" data-id="'+id+'">+ calendar</button></div>'+
         (e.note?'<div class="note">'+e.note+'</div>':'')+
       '</div>';
     host.appendChild(row);
   });
   Array.from(host.querySelectorAll('.hide')).forEach(function(btn){
     btn.addEventListener('click',function(){ hidden.add(btn.dataset.id); save(); resetBtn.hidden=isDefault(); render(); });
+  });
+  Array.from(host.querySelectorAll('.cal')).forEach(function(btn){
+    btn.addEventListener('click',function(){ const e=byId[btn.dataset.id]; if(e) downloadICS([e],(e.dance+'-'+e.date).replace(/[^a-zA-Z0-9-]/g,'')+'.ics'); });
   });
 }
 
@@ -563,6 +617,12 @@ function openModal(){ modal.hidden=false; }
 function closeModal(){ modal.hidden=true; }
 document.getElementById('submitBtn').addEventListener('click', openModal);
 document.getElementById('footSubmit').addEventListener('click', openModal);
+document.getElementById('calAllBtn').addEventListener('click', function(){
+  now=new Date();
+  let items=sorted.filter(visible);
+  if(!showAll) items=items.filter(function(e){ return dtEnd(e)>=now; });
+  downloadICS(items, "copenhagen-dance.ics");
+});
 document.getElementById('smClose').addEventListener('click', closeModal);
 modal.addEventListener('click', function(e){ if(e.target===modal) closeModal(); });
 document.addEventListener('keydown', function(e){ if(e.key==="Escape" && !modal.hidden) closeModal(); });
