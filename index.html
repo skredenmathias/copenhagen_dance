@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summer Dance · Copenhagen 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#17101f; --card:#241a39; --card-soft:rgba(255,255,255,.045);
+    --text:#f6efe7; --muted:#b6a6c6; --faint:#7d6f90;
+    --amber:#ffb24c;
+    --line:rgba(255,255,255,.09);
+    --sunset:linear-gradient(90deg,#ff5d9e 0%,#ff6f5e 30%,#ffb24c 55%,#56cf80 78%,#6f86ff 100%);
+    --display:'Bricolage Grotesque',ui-sans-serif,system-ui,sans-serif;
+    --body:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;
+    --mono:'Space Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 80% -8%, rgba(111,134,255,.14), transparent 60%),
+      radial-gradient(900px 460px at 2% 2%, rgba(255,93,158,.12), transparent 58%),
+      var(--bg);
+    color:var(--text); font-family:var(--body);
+    -webkit-font-smoothing:antialiased; line-height:1.45;
+    padding:22px 16px 64px;
+  }
+  .wrap{max-width:660px; margin:0 auto}
+  a{color:inherit}
+
+  .topline{height:4px; border-radius:4px; background:var(--sunset); margin-bottom:22px}
+  .eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--amber); margin:0 0 10px}
+  h1{font-family:var(--display); font-weight:800; font-size:clamp(34px,9vw,52px); line-height:.96; letter-spacing:-.02em; margin:0}
+  h1 .em{background:var(--sunset); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .sub{color:var(--muted); margin:12px 0 0; font-size:15px; max-width:48ch}
+  .meta{display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center}
+  .stat{font-family:var(--mono); font-size:12px; color:var(--muted); background:var(--card-soft); border:1px solid var(--line); padding:6px 11px; border-radius:999px}
+  .stat b{color:var(--text); font-weight:700}
+  .submit-btn{font-family:var(--body); font-size:13px; font-weight:600; color:#1a1228; background:var(--text); border:0; padding:8px 14px; border-radius:999px; cursor:pointer; margin-left:auto}
+  .submit-btn:hover{background:#fff}
+
+  .next{position:relative; margin-top:26px; padding:20px 20px 22px; border-radius:20px; overflow:hidden;
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid var(--line)}
+  .next::before{content:""; position:absolute; inset:0; opacity:.55; pointer-events:none;
+    background:radial-gradient(420px 200px at 88% 0%, var(--glow,rgba(255,111,94,.34)), transparent 70%)}
+  .next-klabel{position:relative; font-family:var(--mono); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--text); display:inline-flex; align-items:center; gap:8px; margin:0 0 12px}
+  .pulse-dot{width:8px;height:8px;border-radius:50%; background:var(--amber)}
+  @media (prefers-reduced-motion: no-preference){ .pulse-dot{animation:pulse 2.1s infinite} }
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,178,76,.5)}70%{box-shadow:0 0 0 10px rgba(255,178,76,0)}100%{box-shadow:0 0 0 0 rgba(255,178,76,0)}}
+  .next-when{position:relative; font-family:var(--display); font-weight:800; font-size:clamp(26px,7vw,36px); line-height:1; letter-spacing:-.01em; margin:0}
+  .next-where{position:relative; margin:12px 0 0; font-size:16px; font-weight:600; display:flex; align-items:center; gap:9px}
+  .next-row{position:relative; margin-top:6px; color:var(--muted); font-size:14px}
+  .next-time{position:relative; font-family:var(--mono); font-size:14px; color:var(--text); margin-top:10px}
+  .next-org{position:relative; margin-top:4px; font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
+
+  .section-label{font-family:var(--mono); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--faint); margin:34px 0 12px}
+
+  .pulse{display:grid; grid-template-columns:repeat(7,1fr); gap:6px}
+  .pcell{background:var(--card-soft); border:1px solid var(--line); border-radius:13px; padding:11px 4px 12px; text-align:center}
+  .pcell.dim{opacity:.4}
+  .pday{font-family:var(--mono); font-size:11px; color:var(--muted); margin-bottom:9px}
+  .pdots{display:flex; justify-content:center; gap:4px; min-height:9px; flex-wrap:wrap}
+  .pdot{width:8px;height:8px;border-radius:50%}
+  .pnone{color:var(--faint); font-size:12px; line-height:9px}
+
+  .chips{display:flex; gap:8px; flex-wrap:wrap}
+  .chip{font-family:var(--body); font-size:13px; color:var(--muted); background:var(--card-soft); border:1px solid var(--line); padding:8px 13px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; transition:background .15s, color .15s, border-color .15s}
+  .chip:hover{color:var(--text)}
+  .chip[aria-pressed="true"]{color:var(--text); background:rgba(255,255,255,.10); border-color:rgba(255,255,255,.26)}
+  .chip .cdot{width:9px;height:9px;border-radius:50%}
+  .chip.off{opacity:.4}
+  .chiprow-actions{margin-top:10px}
+  .mini{font-family:var(--body); font-size:12px; color:var(--muted); background:transparent; border:0; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:2px 8px 2px 0}
+  .mini:hover{color:var(--text)}
+
+  .controls{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:18px}
+  .seg{display:inline-flex; background:var(--card-soft); border:1px solid var(--line); border-radius:999px; padding:3px}
+  .seg button{font-family:var(--body); font-size:13px; color:var(--muted); background:transparent; border:0; padding:7px 14px; border-radius:999px; cursor:pointer}
+  .seg button[aria-pressed="true"]{color:#1a1228; background:var(--text); font-weight:600}
+  .toggle{font-family:var(--body); font-size:13px; color:var(--muted); background:var(--card-soft); border:1px solid var(--line); padding:8px 13px; border-radius:999px; cursor:pointer; display:inline-flex; align-items:center; gap:8px}
+  .toggle[aria-pressed="true"]{color:#143a24; background:#7fe0a0; border-color:#7fe0a0; font-weight:600}
+  .toggle .swt{width:9px;height:9px;border-radius:50%; background:currentColor; opacity:.55}
+  .reset{font-family:var(--body); font-size:13px; color:var(--muted); background:transparent; border:0; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:8px 4px}
+  .reset:hover{color:var(--text)}
+  .reset[hidden]{display:none}
+
+  .count{font-family:var(--mono); font-size:11px; letter-spacing:.06em; color:var(--faint); margin:22px 0 0}
+
+  .weekhead{display:flex; align-items:center; gap:10px; margin:26px 0 12px}
+  .weekhead h3{font-family:var(--display); font-weight:700; font-size:18px; letter-spacing:-.01em; margin:0; color:var(--text)}
+  .weekhead .now{font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#1a1228; background:var(--amber); padding:3px 8px; border-radius:999px; font-weight:700}
+  .weekhead .ln{flex:1; height:1px; background:var(--line)}
+
+  .ev{position:relative; display:flex; gap:13px; background:var(--card); border:1px solid var(--line); border-left:4px solid var(--dc,#ff6f5e); border-radius:15px; padding:13px 36px 13px 14px; margin-bottom:9px}
+  .ev.past{opacity:.46}
+  .hide{position:absolute; top:9px; right:9px; width:24px; height:24px; border-radius:7px; border:0; background:transparent; color:var(--faint); cursor:pointer; font-size:14px; line-height:1; display:flex; align-items:center; justify-content:center}
+  .hide:hover{color:var(--text); background:rgba(255,255,255,.07)}
+  .badge{flex:0 0 auto; width:50px; text-align:center; padding-top:2px}
+  .badge .wd{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
+  .badge .dn{font-family:var(--display); font-weight:800; font-size:24px; line-height:1; color:var(--text); margin-top:2px}
+  .body1{flex:1; min-width:0}
+  .ln1{display:flex; align-items:baseline; justify-content:space-between; gap:10px}
+  .etime{font-family:var(--mono); font-size:14px; color:var(--text); font-weight:700; white-space:nowrap}
+  .dtag{display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); white-space:nowrap}
+  .dtag .ddot{width:8px;height:8px;border-radius:50%; background:var(--dc)}
+  .etype{font-size:15px; font-weight:600; color:var(--text); margin-top:5px}
+  .esub{font-size:13px; color:var(--muted); margin-top:2px}
+  .where{font-size:13px; color:var(--muted); margin-top:4px}
+  .where .pin{color:var(--faint)}
+  .erow{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin-top:8px}
+  .eorg{font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
+  .pill{font-family:var(--mono); font-size:10px; letter-spacing:.1em; text-transform:uppercase; border:1px solid var(--line); border-radius:999px; padding:2px 7px; color:var(--muted)}
+  .pill.free{color:#8fe6ac; border-color:rgba(143,230,172,.35)}
+  .pill.paid{color:var(--amber); border-color:rgba(255,178,76,.32)}
+  .src{font-size:12px; color:var(--muted); text-decoration:underline; text-underline-offset:2px}
+  .src:hover{color:var(--text)}
+  .note{font-size:12px; color:var(--faint); margin-top:6px; font-style:italic}
+
+  .empty{background:var(--card-soft); border:1px dashed var(--line); border-radius:16px; padding:26px 20px; text-align:center; color:var(--muted); margin-top:8px}
+  .empty b{color:var(--text); display:block; font-family:var(--display); font-size:18px; margin-bottom:6px; font-weight:700}
+
+  .foot{margin-top:34px; padding-top:20px; border-top:1px solid var(--line); color:var(--faint); font-size:13px}
+  .foot p{margin:0 0 10px}
+  .foot a.flink{color:var(--muted); text-decoration:underline; cursor:pointer}
+
+  /* modal */
+  .modal{position:fixed; inset:0; background:rgba(10,6,16,.72); display:flex; align-items:flex-start; justify-content:center; padding:24px 14px; overflow:auto; z-index:50}
+  .modal[hidden]{display:none}
+  .modal-card{position:relative; width:100%; max-width:460px; background:#1f1630; border:1px solid var(--line); border-radius:20px; padding:24px 20px 20px; margin-top:4vh}
+  .modal-x{position:absolute; top:14px; right:14px; width:30px;height:30px; border-radius:9px; border:0; background:transparent; color:var(--muted); font-size:16px; cursor:pointer}
+  .modal-x:hover{color:var(--text); background:rgba(255,255,255,.07)}
+  .modal-card h2{font-family:var(--display); font-weight:800; font-size:24px; margin:0 0 6px}
+  .modal-sub{color:var(--muted); font-size:14px; margin:0 0 16px}
+  .modal-card label{display:block; font-size:12px; color:var(--muted); margin-bottom:11px}
+  .modal-card input, .modal-card textarea{width:100%; margin-top:4px; background:var(--card-soft); border:1px solid var(--line); border-radius:10px; padding:9px 11px; color:var(--text); font-family:var(--body); font-size:14px}
+  .modal-card input:focus, .modal-card textarea:focus{outline:none; border-color:var(--amber)}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .submit-go{width:100%; margin-top:6px; font-family:var(--body); font-weight:700; font-size:15px; color:#1a1228; background:var(--sunset); border:0; border-radius:12px; padding:12px; cursor:pointer}
+  .modal-fine{font-size:12px; color:var(--faint); text-align:center; margin:10px 0 0}
+
+  :focus-visible{outline:2px solid var(--amber); outline-offset:2px; border-radius:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline" aria-hidden="true"></div>
+
+  <header>
+    <p class="eyebrow">Copenhagen · summer 2026</p>
+    <h1>Summer<br><span class="em">dance</span> nights</h1>
+    <p class="sub">Every open-air social, class and festival night across the city — bachata, salsa, the Sommerdans programmes in both parks, Gaga and contact improv. Filter by dance or venue, hide what you don't want, and submit anything that's missing.</p>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <section class="next" id="next" aria-live="polite"></section>
+
+  <p class="section-label">A typical week</p>
+  <div class="pulse" id="pulse" aria-label="Which days usually have dancing, by dance type"></div>
+
+  <p class="section-label" style="margin-top:30px">Filter by dance</p>
+  <div class="chips" id="danceChips"></div>
+  <div class="chiprow-actions"><button class="mini" id="dNone">clear all</button><button class="mini" id="dAll">select all</button></div>
+
+  <p class="section-label" style="margin-top:18px">Filter by venue</p>
+  <div class="chips" id="venueChips"></div>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Time range">
+      <button id="segUpcoming" aria-pressed="true">Upcoming</button>
+      <button id="segAll" aria-pressed="false">All summer</button>
+    </div>
+    <button id="freeToggle" class="toggle" aria-pressed="false"><span class="swt"></span>Free only</button>
+    <button id="resetView" class="reset" hidden>Reset view</button>
+  </div>
+
+  <p class="count" id="count"></p>
+  <div id="list"></div>
+
+  <footer class="foot">
+    <p><b>Sources:</b> bachata from the CPH Bachata Social Calendar; the Sommerdans nights (with each evening's style) from sommerdans.dk; salsa, Gaga and contact improv from each organiser. Weekly series repeat — tap a source to confirm times and summer breaks.</p>
+    <p>Most are outdoors and cancelled in rain. Filters and hidden items are saved on this device. Spotted something missing? <a class="flink" id="footSubmit">Submit an event →</a></p>
+  </footer>
+</div>
+
+<div id="submitModal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+    <button class="modal-x" id="smClose" aria-label="Close">✕</button>
+    <h2 id="smTitle">Submit an event</h2>
+    <p class="modal-sub">Know a dance happening in Copenhagen? Send it in — it'll be reviewed and added.</p>
+    <label>Event name<input id="f_name" type="text" autocomplete="off"></label>
+    <label>Dance / style<input id="f_style" type="text" placeholder="salsa, swing, ecstatic…" autocomplete="off"></label>
+    <div class="row2">
+      <label>Date<input id="f_date" type="date"></label>
+      <label>Or recurring<input id="f_recur" type="text" placeholder="every Friday" autocomplete="off"></label>
+    </div>
+    <div class="row2">
+      <label>Start<input id="f_start" type="time"></label>
+      <label>End<input id="f_end" type="time"></label>
+    </div>
+    <label>Venue / location<input id="f_venue" type="text" autocomplete="off"></label>
+    <div class="row2">
+      <label>Price<input id="f_price" type="text" placeholder="Free / 80 kr" autocomplete="off"></label>
+      <label>Link<input id="f_link" type="url" placeholder="https://…" autocomplete="off"></label>
+    </div>
+    <label>Organiser / your name<input id="f_org" type="text" autocomplete="off"></label>
+    <label>Anything else<textarea id="f_notes" rows="2"></textarea></label>
+    <button class="submit-go" id="smSend">Send for review →</button>
+    <p class="modal-fine">Opens your email app with the details filled in.</p>
+  </div>
+</div>
+
+<script>
+const CAL_URL = "https://calendar.google.com/calendar/u/0/embed?src=ee9f87b757c24de0c93169834245869c3724c27632ad69004e5fd799744a543a@group.calendar.google.com&ctz=Europe/Copenhagen";
+const FAELLED_URL = "https://www.sommerdans.dk/faelledparken/";
+const FRB_URL = "https://www.sommerdans.dk/frederiksberg/";
+const STORE_KEY = "cphdance.v5";
+// Replace with the email that should receive event submissions:
+const CURATOR_EMAIL = "mathias.skreden@gmail.com";
+
+const DANCES = {
+  "Bachata":        { color:"#ff6b5c" },
+  "Salsa":          { color:"#ff9838" },
+  "Swing":          { color:"#ffc24a" },
+  "Tango":          { color:"#6f86ff" },
+  "Kizomba":        { color:"#9b7dff" },
+  "Afrobeat":       { color:"#34c6bf" },
+  "Bollywood":      { color:"#ff5d9e" },
+  "Linedance":      { color:"#e3d24c" },
+  "Folkedans":      { color:"#a9d24f" },
+  "Samba":          { color:"#3fcf9b" },
+  "House":          { color:"#4aa6ee" },
+  "Dancehall":      { color:"#5ecf6a" },
+  "Kultursøndag":   { color:"#e873d6" },
+  "Gaga":           { color:"#c07cff" },
+  "Contact improv": { color:"#3fc8d8" },
+};
+const DANCE_ORDER = ["Bachata","Salsa","Swing","Tango","Kizomba","Afrobeat","Bollywood","Linedance","Folkedans","Samba","House","Dancehall","Kultursøndag","Gaga","Contact improv"];
+
+const VENUES = {
+  jwp:  { name:"John Winthers Plads", area:"Frederiksberg" },
+  dans: { name:"Dansepladsen",        area:"Fælledparken" },
+  blox: { name:"BLOX",                area:"by the canal" },
+  kult: { name:"Kulturhuset",         area:"Islands Brygge" },
+  fors: { name:"Forsøgsstationen",    area:"Vesterbro" },
+};
+const VENUE_ORDER = ["jwp","dans","blox","kult","fors"];
+
+const BACHATA = [
+  { date:"2026-06-19", start:"18:00", end:"22:00", venue:"dans", org:"NON STOP BACHATA", type:"Beginner workshop", sub:"Free class 18–19 · social till 22 · Jens & Natalia" },
+  { date:"2026-06-19", start:"18:30", end:"21:45", venue:"blox", org:"Friday Bachata @ BLOX", type:"Open-level intro + social", sub:"Intro 18:30 · DJ Domino" },
+  { date:"2026-06-20", start:"17:00", end:"22:00", venue:"blox", org:"Bachata House", type:"Intermediate workshop", sub:"Workshop 17–18 · social 18:30–22 · Erik & Jesus" },
+  { date:"2026-06-22", start:"18:00", end:"22:00", venue:"jwp",  org:"NON STOP BACHATA", type:"Improver workshop", sub:"Free class 18–19 · social till 22 · Nico & Euge" },
+  { date:"2026-06-24", start:"17:30", end:"22:00", venue:"jwp",  org:"Bachata House", type:"Beginner class", sub:"Class 17:30–18:30 · social till 22" },
+  { date:"2026-06-27", start:"14:00", end:"17:00", venue:"dans", org:"Bachata House", type:"Beginner class", sub:"Afternoon class + social" },
+  { date:"2026-06-27", start:"18:00", end:"22:00", venue:"dans", org:"NON STOP BACHATA", type:"Intermediate workshop", sub:"Free class 18–19 · social till 22 · Andrea & Sunaal" },
+  { date:"2026-06-29", start:"18:00", end:"22:00", venue:"jwp",  org:"NON STOP BACHATA", type:"Improver workshop", sub:"Free class 18–19 · social till 22 · Andrea & Arvind" },
+  { date:"2026-07-01", start:"17:30", end:"22:00", venue:"jwp",  org:"Bachata House", type:"Intermediate workshop", sub:"Workshop 17:30–18:30 · social till 22" },
+  { date:"2026-07-03", start:"18:30", end:"21:45", venue:"blox", org:"Friday Bachata @ BLOX", type:"Open-level intro + social", sub:"Intro 18:30 · DJ Domino" },
+  { date:"2026-07-04", start:"14:00", end:"17:00", venue:"dans", org:"Bachata House", type:"Beginner class", sub:"Afternoon class + social" },
+  { date:"2026-07-04", start:"18:00", end:"22:00", venue:"dans", org:"NON STOP BACHATA", type:"Social", sub:"Level TBA · social till 22" },
+  { date:"2026-07-06", start:"18:00", end:"22:00", venue:"jwp",  org:"NON STOP BACHATA", type:"Improver / Intermediate workshop", sub:"Free class 18–19 · social till 22" },
+  { date:"2026-07-08", start:"17:30", end:"22:00", venue:"jwp",  org:"Bachata House", type:"Beginner workshop", sub:"Workshop 17:30–18:30 · social till 22" },
+  { date:"2026-07-10", start:"18:30", end:"21:45", venue:"blox", org:"Friday Bachata @ BLOX", type:"Open-level intro + social", sub:"Intro 18:30 · DJ Domino" },
+  { date:"2026-07-11", start:"17:00", end:"22:00", venue:"blox", org:"Bachata House", type:"Social", sub:"Bachata House @ BLOX" },
+  { date:"2026-07-13", start:"18:00", end:"22:00", venue:"jwp",  org:"NON STOP BACHATA", type:"Improver / Intermediate workshop", sub:"Free class 18–19 · social till 22" },
+  { date:"2026-07-15", start:"17:30", end:"22:00", venue:"jwp",  org:"Bachata House", type:"Intermediate workshop", sub:"Workshop 17:30–18:30 · social till 22" },
+  { date:"2026-07-18", start:"14:00", end:"17:00", venue:"dans", org:"Bachata House", type:"Beginner class", sub:"Afternoon class + social" },
+  { date:"2026-07-18", start:"18:00", end:"22:00", venue:"dans", org:"NON STOP BACHATA", type:"Social", sub:"Level TBA · social till 22" },
+  { date:"2026-07-20", start:"18:00", end:"22:00", venue:"jwp",  org:"NON STOP BACHATA", type:"Improver / Intermediate workshop", sub:"Free class 18–19 · social till 22" },
+  { date:"2026-07-22", start:"17:30", end:"22:00", venue:"jwp",  org:"Bachata House", type:"Intermediate workshop", sub:"Workshop 17:30–18:30 · social till 22" },
+  { date:"2026-07-25", start:"17:00", end:"22:00", venue:"blox", org:"Bachata House", type:"Intermediate workshop", sub:"Workshop 17–18 · social 18:30–22" },
+  { date:"2026-07-27", start:"18:00", end:"22:00", venue:"jwp",  org:"NON STOP BACHATA", type:"Improver / Intermediate workshop", sub:"Free class 18–19 · social till 22" },
+  { date:"2026-08-01", start:"18:00", end:"22:00", venue:"dans", org:"NON STOP BACHATA", type:"Social", sub:"Level TBA · social till 22" },
+  { date:"2026-08-03", start:"18:00", end:"22:00", venue:"jwp",  org:"NON STOP BACHATA", type:"Improver / Intermediate workshop", sub:"Free class 18–19 · social till 22" },
+  { date:"2026-08-06", start:"17:00", end:"22:00", venue:"kult", org:"NON STOP BACHATA", type:"Beginner intro + social", sub:"Intro 17–18 · social till 22 · Jens & Michelle" },
+  { date:"2026-08-10", start:"18:00", end:"22:00", venue:"jwp",  org:"NON STOP BACHATA", type:"Improver / Intermediate workshop", sub:"Free class 18–19 · social till 22" },
+  { date:"2026-08-13", start:"17:00", end:"22:00", venue:"kult", org:"NON STOP BACHATA", type:"Beginner intro + social", sub:"Intro 17–18 · social till 22 · Jens & Dina" },
+  { date:"2026-08-17", start:"18:00", end:"22:00", venue:"jwp",  org:"NON STOP BACHATA", type:"Improver / Intermediate workshop", sub:"Free class 18–19 · social till 22" },
+  { date:"2026-08-20", start:"17:00", end:"22:00", venue:"kult", org:"NON STOP BACHATA", type:"Beginner intro + social", sub:"Intro 17–18 · social till 22 · Jens & Mai Loan" },
+  { date:"2026-08-24", start:"18:00", end:"22:00", venue:"jwp",  org:"NON STOP BACHATA", type:"Improver / Intermediate workshop", sub:"Free class 18–19 · social till 22" },
+  { date:"2026-08-29", start:"18:00", end:"22:00", venue:"dans", org:"NON STOP BACHATA", type:"Social", sub:"Level TBA · social till 22" },
+  { date:"2026-08-31", start:"18:00", end:"22:00", venue:"jwp",  org:"NON STOP BACHATA", type:"Improver / Intermediate workshop", sub:"Free class 18–19 · social till 22" },
+].map(function(e){ e.dance="Bachata"; e.series=false; e.free=true; e.source=CAL_URL; return e; });
+
+// Sommerdans i Fælledparken — Mon–Thu 19–22, each night a specific style (from sommerdans.dk)
+const SD_F = [
+  ["2026-06-22","Swing","Opening night · live swing band","Free class 19–20 · social 20–22 · The Young Rascals (live)"],
+  ["2026-06-23","Salsa","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-06-24","Tango","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-06-25","Bollywood","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-06-29","Swing","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-06-30","Salsa","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-01","Tango","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-02","Afrobeat","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-06","Linedance","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-07","Kizomba","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-08","Folkedans","Beginner class + social · live music","Free class 19–20 · social 20–22 · live folk musicians"],
+  ["2026-07-09","Samba","Beginner class + open-air social","Samba, samba reggae & samba de roda"],
+  ["2026-07-13","Swing","Beginner class + social · Boogie Woogie","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-14","House","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-15","Tango","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-16","Afrobeat","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-20","Swing","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-21","Dancehall","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-22","Afrobeat","Beginner class + open-air social","Free class 19–20 · DJ social 20–22"],
+  ["2026-07-23","Salsa","Closing night · live salsa orchestra","Free class 19–20 · social 20–22 · Lazos d'Cuba (live)"],
+].map(function(a){ return {date:a[0],start:"19:00",end:"22:00",venue:"dans",org:"Sommerdans · Fælledparken",type:a[2],sub:a[3],dance:a[1],series:false,free:true,source:FAELLED_URL}; });
+
+// Sommerdans på Frederiksberg — Tuesdays 18–21, each night a specific style
+const SD_B = [
+  ["2026-06-23","Tango","Beginner class + open-air social","Free class 18–19 · DJ social 19–21"],
+  ["2026-06-30","Swing","Beginner class + social · Boogie Woogie","Free class 18–19 · DJ social 19–21"],
+  ["2026-07-07","Folkedans","Beginner class + social · live music","Free class 18–19 · social 19–21 · live folk musicians"],
+  ["2026-07-14","Linedance","Beginner class + open-air social","Free class 18–19 · DJ social 19–21"],
+  ["2026-07-21","Afrobeat","Beginner class + open-air social","Free class 18–19 · DJ social 19–21"],
+  ["2026-07-28","Swing","Beginner class + open-air social","Free class 18–19 · DJ social 19–21"],
+  ["2026-08-04","Salsa","Beginner class + open-air social","Free class 18–19 · DJ social 19–21"],
+].map(function(a){ return {date:a[0],start:"18:00",end:"21:00",venue:"jwp",org:"Sommerdans · Frederiksberg",type:a[2],sub:a[3],dance:a[1],series:false,free:true,source:FRB_URL}; });
+
+// Kultursøndage — Sundays 15–17, live music + dance, Fælledparken
+const SD_K = [
+  ["2026-06-28","Inuit — music, song & drum dance","Live: Aviaja Lumholt, Karin Møller & Igor Rado"],
+  ["2026-07-05","Egyptian dance & live music","Lena Astrid · live: Fatma Zidan"],
+  ["2026-07-12","Brazilian dance & live music","Michelle Nóbrega Pitt · live: Sabrina Brazil"],
+  ["2026-07-19","Ghanaian — concert & dance for all","Michael Domfeh & the Akwabaa Ensemble"],
+].map(function(a){ return {date:a[0],start:"15:00",end:"17:00",venue:"dans",org:"Kultursøndag · Fælledparken",type:a[1],sub:a[2],dance:"Kultursøndag",series:false,free:true,source:FAELLED_URL}; });
+
+const SERIES = [
+  { dance:"Salsa", days:[5], start:"18:00", end:"22:00", venue:"dans", free:true,
+    type:"Outdoor salsa — intro + social", sub:"Free intro 18:00–18:30 · social till 22 · donations welcome",
+    org:"Salsa Libre", source:"https://salsalibre.dk/en/", seasonStart:"2026-06-26", seasonEnd:"2026-08-28",
+    note:"Summer Fridays at Dansepladsen — confirm season dates with Salsa Libre." },
+  { dance:"Gaga", days:[2], start:"20:00", end:"21:00", venue:"fors", free:false,
+    type:"Gaga/people with Siri", sub:"Drop-in movement class (paid) · Siri Wolthoorn",
+    org:"Forsøgsstationen", source:"https://www.gagapeople.com/en/denmark/", seasonStart:"2026-06-17", seasonEnd:"2026-08-31",
+    note:"Runs weekly year-round — check for summer breaks." },
+  { dance:"Contact improv", days:[0], start:"15:00", end:"18:00", venue:"fors", free:false,
+    type:"Contact improv jam", sub:"Guided warm-up into open jam · live music · 50–100 kr",
+    org:"CI CPH", source:"https://ci-cph.dk/", seasonStart:"2026-06-17", seasonEnd:"2026-08-31",
+    note:"Spring schedule — summer jams may change, check the CI CPH Facebook group." },
+];
+
+function pad(n){ return String(n).padStart(2,"0"); }
+function genSeries(s){
+  const out=[];
+  const start=new Date(s.seasonStart+"T12:00:00"), end=new Date(s.seasonEnd+"T12:00:00");
+  for(let d=new Date(start); d<=end; d.setDate(d.getDate()+1)){
+    if(s.days.indexOf(d.getDay())>=0){
+      const ds=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+      out.push({date:ds,start:s.start,end:s.end,venue:s.venue,org:s.org,type:s.type,sub:s.sub,dance:s.dance,series:true,free:s.free,source:s.source,note:s.note});
+    }
+  }
+  return out;
+}
+
+let ALL = BACHATA.concat(SD_F, SD_B, SD_K);
+SERIES.forEach(function(s){ ALL = ALL.concat(genSeries(s)); });
+
+const WD_SHORT = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const WD_LETTER = ["M","T","W","T","F","S","S"];
+const dtStart = e => new Date(e.date + "T" + e.start + ":00+02:00");
+const dtEnd   = e => new Date(e.date + "T" + e.end   + ":00+02:00");
+function dayNoon(s){ const p=s.split("-").map(Number); return new Date(p[0],p[1]-1,p[2],12,0,0,0); }
+function mondayIdx(d){ return (d.getDay()+6)%7; }
+function mondayOf(d){ const m=new Date(d); m.setDate(m.getDate()-mondayIdx(m)); m.setHours(12,0,0,0); return m; }
+const fmtMD = d => d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function glow(hex){ const n=parseInt(hex.slice(1),16); return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+",.34)"; }
+function evId(e){ return e.dance+"|"+e.date+"|"+e.start+"|"+e.venue; }
+
+let now = new Date();
+const sorted = ALL.slice().sort((a,b)=>dtStart(a)-dtStart(b));
+
+let activeDances = new Set(DANCE_ORDER);
+let activeVenues = new Set(VENUE_ORDER);
+let freeOnly = false;
+let hidden = new Set();
+let showAll = false;
+
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify({d:[...activeDances],v:[...activeVenues],f:freeOnly,h:[...hidden]})); }catch(e){}
+}
+function load(){
+  try{
+    const s=JSON.parse(localStorage.getItem(STORE_KEY));
+    if(!s) return;
+    if(Array.isArray(s.d)) activeDances=new Set(s.d.filter(x=>DANCES[x]));
+    if(Array.isArray(s.v)) activeVenues=new Set(s.v.filter(x=>VENUES[x]));
+    if(typeof s.f==="boolean") freeOnly=s.f;
+    if(Array.isArray(s.h)) hidden=new Set(s.h);
+    if(activeDances.size===0) activeDances=new Set(DANCE_ORDER);
+    if(activeVenues.size===0) activeVenues=new Set(VENUE_ORDER);
+  }catch(e){}
+}
+load();
+
+function isDefault(){
+  return activeDances.size===DANCE_ORDER.length && activeVenues.size===VENUE_ORDER.length && !freeOnly && hidden.size===0;
+}
+function visible(e){
+  return activeDances.has(e.dance) && activeVenues.has(e.venue) && (!freeOnly || e.free===true) && !hidden.has(evId(e));
+}
+
+document.getElementById('meta').innerHTML =
+  '<span class="stat"><b>'+ALL.length+'</b> sessions</span>'+
+  '<span class="stat"><b>'+DANCE_ORDER.length+'</b> styles</span>'+
+  '<span class="stat"><b>'+VENUE_ORDER.length+'</b> venues</span>'+
+  '<button class="submit-btn" id="submitBtn">+ Submit an event</button>';
+
+(function(){
+  const byDay = Array.from({length:7},()=>new Set());
+  ALL.forEach(e=> byDay[mondayIdx(dayNoon(e.date))].add(e.dance));
+  const host = document.getElementById('pulse');
+  for(let i=0;i<7;i++){
+    const ds=DANCE_ORDER.filter(d=>byDay[i].has(d));
+    const cell=document.createElement('div');
+    cell.className='pcell'+(ds.length?'':' dim');
+    const dots = ds.length
+      ? '<div class="pdots">'+ds.slice(0,5).map(d=>'<span class="pdot" style="background:'+DANCES[d].color+'"></span>').join('')+'</div>'
+      : '<div class="pdots"><span class="pnone">·</span></div>';
+    cell.innerHTML = '<div class="pday">'+WD_LETTER[i]+'</div>'+dots;
+    host.appendChild(cell);
+  }
+})();
+
+const dHost=document.getElementById('danceChips'), vHost=document.getElementById('venueChips');
+DANCE_ORDER.forEach(function(name){
+  const b=document.createElement('button');
+  b.className='chip'; b.dataset.d=name;
+  b.innerHTML='<span class="cdot" style="background:'+DANCES[name].color+'"></span>'+name;
+  b.addEventListener('click',function(){
+    if(activeDances.has(name)) activeDances.delete(name); else activeDances.add(name);
+    if(activeDances.size===0) DANCE_ORDER.forEach(d=>activeDances.add(d));
+    syncAll(); save(); render();
+  });
+  dHost.appendChild(b);
+});
+VENUE_ORDER.forEach(function(key){
+  const b=document.createElement('button');
+  b.className='chip'; b.dataset.v=key; b.textContent=VENUES[key].name;
+  b.addEventListener('click',function(){
+    if(activeVenues.has(key)) activeVenues.delete(key); else activeVenues.add(key);
+    if(activeVenues.size===0) VENUE_ORDER.forEach(k=>activeVenues.add(k));
+    syncAll(); save(); render();
+  });
+  vHost.appendChild(b);
+});
+function syncChips(host,set,attr){
+  Array.from(host.children).forEach(function(c){
+    const on=set.has(c.dataset[attr]);
+    c.setAttribute('aria-pressed', on?'true':'false');
+    c.classList.toggle('off', !on);
+  });
+}
+
+document.getElementById('dAll').addEventListener('click',function(){ activeDances=new Set(DANCE_ORDER); syncAll(); save(); render(); });
+document.getElementById('dNone').addEventListener('click',function(){ activeDances=new Set(); syncAll(); save(); render(); });
+
+const segU=document.getElementById('segUpcoming'), segA=document.getElementById('segAll');
+const freeBtn=document.getElementById('freeToggle'), resetBtn=document.getElementById('resetView');
+segU.addEventListener('click',function(){showAll=false; segU.setAttribute('aria-pressed','true'); segA.setAttribute('aria-pressed','false'); render();});
+segA.addEventListener('click',function(){showAll=true;  segA.setAttribute('aria-pressed','true'); segU.setAttribute('aria-pressed','false'); render();});
+freeBtn.addEventListener('click',function(){ freeOnly=!freeOnly; syncAll(); save(); render(); });
+resetBtn.addEventListener('click',function(){
+  activeDances=new Set(DANCE_ORDER); activeVenues=new Set(VENUE_ORDER); freeOnly=false; hidden=new Set();
+  syncAll(); save(); render();
+});
+
+function syncAll(){
+  syncChips(dHost,activeDances,'d');
+  syncChips(vHost,activeVenues,'v');
+  freeBtn.setAttribute('aria-pressed', freeOnly?'true':'false');
+  resetBtn.hidden = isDefault();
+}
+
+function renderNext(){
+  const host=document.getElementById('next');
+  const ev = sorted.filter(visible).find(e=>dtEnd(e)>=now);
+  if(!ev){
+    host.style.setProperty('--glow','rgba(255,178,76,.28)');
+    host.innerHTML='<p class="next-klabel"><span class="pulse-dot"></span>Nothing matches</p>'+
+      '<p class="next-when">No sessions for this filter</p>'+
+      '<p class="next-row">Turn a dance or venue back on, drop “Free only”, or hit “Reset view”.</p>';
+    return;
+  }
+  const c=DANCES[ev.dance].color, v=VENUES[ev.venue], d=dayNoon(ev.date);
+  const today=new Date(); today.setHours(12,0,0,0);
+  const diff=Math.round((d-today)/86400000);
+  let when;
+  if(diff<=0) when=(parseInt(ev.start)>=17?'Tonight':'Today');
+  else if(diff===1) when='Tomorrow';
+  else if(diff<7) when=d.toLocaleDateString('en-GB',{weekday:'long'});
+  else if(diff<14) when='Next '+d.toLocaleDateString('en-GB',{weekday:'long'});
+  else when=fmtMD(d);
+  const live=(dtStart(ev)<=now && now<=dtEnd(ev));
+  host.style.setProperty('--glow', glow(c));
+  host.innerHTML=
+    '<p class="next-klabel"><span class="pulse-dot" style="background:'+c+'"></span>'+(live?'Happening now':'Next up')+'</p>'+
+    '<p class="next-when">'+(live?'On the floor now':when)+'</p>'+
+    '<p class="next-where"><span style="width:11px;height:11px;border-radius:50%;display:inline-block;background:'+c+'"></span>'+ev.dance+' <span style="color:var(--muted);font-weight:400;font-size:14px">· '+v.name+'</span></p>'+
+    '<p class="next-row">'+ev.type+'</p>'+
+    '<p class="next-time">'+WD_SHORT[mondayIdx(d)]+' '+d.getDate()+' '+d.toLocaleDateString('en-GB',{month:'short'})+' · '+ev.start+'–'+ev.end+'</p>'+
+    '<p class="next-org">'+ev.org+'</p>';
+}
+
+function renderList(){
+  const host=document.getElementById('list'), countEl=document.getElementById('count');
+  host.innerHTML='';
+  let items = sorted.filter(visible);
+  if(!showAll) items = items.filter(e=>dtEnd(e)>=now);
+
+  const total = showAll ? sorted.length : sorted.filter(e=>dtEnd(e)>=now).length;
+  countEl.textContent = 'Showing '+items.length+' of '+total+(hidden.size?(' · '+hidden.size+' hidden'):'');
+
+  if(items.length===0){
+    host.innerHTML='<div class="empty"><b>Nothing to show</b>Everything here is filtered or hidden. Try “Reset view”.</div>';
+    return;
+  }
+  const today=new Date(); today.setHours(12,0,0,0);
+  let curKey=null;
+  items.forEach(function(e){
+    const d=dayNoon(e.date);
+    const mon=mondayOf(d), key=mon.toISOString().slice(0,10);
+    if(key!==curKey){
+      curKey=key;
+      const sun=new Date(mon); sun.setDate(sun.getDate()+6);
+      const isNow=(today>=mon && today<=sun);
+      const head=document.createElement('div'); head.className='weekhead';
+      head.innerHTML='<h3>'+fmtMD(mon)+' – '+fmtMD(sun)+'</h3>'+(isNow?'<span class="now">This week</span>':'')+'<span class="ln"></span>';
+      host.appendChild(head);
+    }
+    const c=DANCES[e.dance].color, v=VENUES[e.venue], past=dtEnd(e)<now, id=evId(e);
+    const row=document.createElement('div');
+    row.className='ev'+(past?' past':'');
+    row.style.setProperty('--dc', c);
+    row.innerHTML=
+      '<button class="hide" aria-label="Hide this session" data-id="'+id+'">✕</button>'+
+      '<div class="badge"><div class="wd">'+WD_SHORT[mondayIdx(d)]+'</div><div class="dn">'+d.getDate()+'</div></div>'+
+      '<div class="body1">'+
+        '<div class="ln1"><span class="etime">'+e.start+'–'+e.end+'</span><span class="dtag"><span class="ddot"></span>'+e.dance+'</span></div>'+
+        '<div class="etype">'+e.type+'</div>'+
+        '<div class="esub">'+e.sub+'</div>'+
+        '<div class="where"><span class="pin">▸ </span>'+v.name+' · '+v.area+'</div>'+
+        '<div class="erow"><span class="eorg">'+e.org+'</span>'+
+          (typeof e.free==="boolean"?('<span class="pill '+(e.free?'free':'paid')+'">'+(e.free?'Free':'Paid')+'</span>'):'')+
+          (e.series?'<span class="pill">Weekly</span>':'')+
+          '<a class="src" href="'+e.source+'" target="_blank" rel="noopener">info ↗</a></div>'+
+        (e.note?'<div class="note">'+e.note+'</div>':'')+
+      '</div>';
+    host.appendChild(row);
+  });
+  Array.from(host.querySelectorAll('.hide')).forEach(function(btn){
+    btn.addEventListener('click',function(){ hidden.add(btn.dataset.id); save(); resetBtn.hidden=isDefault(); render(); });
+  });
+}
+
+/* submit modal */
+const modal=document.getElementById('submitModal');
+function openModal(){ modal.hidden=false; }
+function closeModal(){ modal.hidden=true; }
+document.getElementById('submitBtn').addEventListener('click', openModal);
+document.getElementById('footSubmit').addEventListener('click', openModal);
+document.getElementById('smClose').addEventListener('click', closeModal);
+modal.addEventListener('click', function(e){ if(e.target===modal) closeModal(); });
+document.addEventListener('keydown', function(e){ if(e.key==="Escape" && !modal.hidden) closeModal(); });
+document.getElementById('smSend').addEventListener('click', function(){
+  const g=id=>document.getElementById(id).value.trim();
+  const body=[
+    "Event: "+g('f_name'),
+    "Dance / style: "+g('f_style'),
+    "Date: "+g('f_date'),
+    "Recurring: "+g('f_recur'),
+    "Time: "+g('f_start')+(g('f_end')?(" – "+g('f_end')):""),
+    "Venue / location: "+g('f_venue'),
+    "Price: "+g('f_price'),
+    "Link: "+g('f_link'),
+    "Organiser / submitter: "+g('f_org'),
+    "Notes: "+g('f_notes')
+  ].join("\n");
+  const subject="New event for CPH dance calendar: "+(g('f_name')||"(untitled)");
+  window.location.href="mailto:"+CURATOR_EMAIL+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+});
+
+function render(){ now=new Date(); renderNext(); renderList(); }
+syncAll();
+render();
+</script>
+</body>
+</html>
